@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>San Diego Zoo — Content Hub</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:      #2d6a4f;
+      --green-light:#52b788;
+      --green-pale: #d8f3dc;
+      --amber:      #e76f51;
+      --bg:         #f8faf8;
+      --surface:    #ffffff;
+      --border:     #e0e8e2;
+      --text:       #1b2e22;
+      --muted:      #5a7265;
+      --radius:     10px;
+      --shadow:     0 2px 8px rgba(0,0,0,0.07);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Header ───────────────────────────────────── */
+    header {
+      background: var(--green);
+      color: #fff;
+      padding: 28px 32px 24px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    header p {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    .header-meta {
+      display: flex;
+      gap: 24px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .meta-pill {
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    /* ── Filter Bar ───────────────────────────────── */
+    .filter-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .filter-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-right: 4px;
+    }
+
+    .filter-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--green-light);
+      color: var(--green);
+    }
+
+    .filter-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    /* ── Search ───────────────────────────────────── */
+    .search-wrap {
+      margin-left: auto;
+    }
+
+    .search-wrap input {
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 16px;
+      font-size: 0.85rem;
+      outline: none;
+      width: 220px;
+      transition: border-color 0.15s;
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--green-light);
+    }
+
+    /* ── Main Layout ──────────────────────────────── */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 32px 60px;
+    }
+
+    /* ── Section ──────────────────────────────────── */
+    .section {
+      margin-bottom: 40px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--green-pale);
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .section-count {
+      font-size: 0.78rem;
+      background: var(--green-pale);
+      color: var(--green);
+      border-radius: 12px;
+      padding: 2px 10px;
+      font-weight: 600;
+    }
+
+    /* ── Card Grid ────────────────────────────────── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    /* ── Card ─────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: box-shadow 0.15s, transform 0.15s;
+    }
+
+    .card:hover {
+      box-shadow: 0 6px 20px rgba(0,0,0,0.11);
+      transform: translateY(-2px);
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-radius: 4px;
+      padding: 2px 8px;
+      align-self: flex-start;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .card-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .card-title a:hover {
+      color: var(--green);
+      text-decoration: underline;
+    }
+
+    .card-snippet {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .card-link {
+      font-size: 0.78rem;
+      color: var(--green-light);
+      text-decoration: none;
+      font-weight: 500;
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-link:hover { text-decoration: underline; }
+
+    /* ── Tag colour palette ───────────────────────── */
+    .tag-press-release { background: #fce4d6; color: #c0392b; }
+    .tag-blog          { background: #d4edda; color: #1a6b35; }
+    .tag-newsletter    { background: #d1ecf1; color: #0c5460; }
+    .tag-social        { background: #e2d9f3; color: #4a235a; }
+    .tag-podcast       { background: #fff3cd; color: #856404; }
+    .tag-event         { background: #fde8d8; color: #7d3c0f; }
+    .tag-news          { background: #d6eaf8; color: #1a5276; }
+    .tag-media-kit     { background: #e8e8e8; color: #444444; }
+
+    /* ── Empty state ──────────────────────────────── */
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 60px 20px;
+      font-size: 0.95rem;
+    }
+
+    /* ── Stats bar ────────────────────────────────── */
+    .stats-bar {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* ── Responsive ───────────────────────────────── */
+    @media (max-width: 600px) {
+      header, main, .filter-bar { padding-left: 16px; padding-right: 16px; }
+      .card-grid { grid-template-columns: 1fr; }
+      .search-wrap { margin-left: 0; width: 100%; }
+      .search-wrap input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────── -->
+<header>
+  <h1>🦁 San Diego Zoo — Content Hub</h1>
+  <p>Aggregated content across press releases, blogs, social media, events, and more.</p>
+  <div class="header-meta">
+    <span class="meta-pill" id="meta-generated">Generated: March 01, 2026</span>
+    <span class="meta-pill" id="meta-total">96 items</span>
+    <span class="meta-pill">8 source categories</span>
+  </div>
+</header>
+
+<!-- ── Filter Bar ──────────────────────────────────── -->
+<div class="filter-bar">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-btn active" data-filter="all">All</button>
+  <button class="filter-btn" data-filter="press-release">Press Releases</button>
+  <button class="filter-btn" data-filter="blog">Blog</button>
+  <button class="filter-btn" data-filter="newsletter">Newsletter</button>
+  <button class="filter-btn" data-filter="social">Social Media</button>
+  <button class="filter-btn" data-filter="podcast">Podcasts</button>
+  <button class="filter-btn" data-filter="event">Events</button>
+  <button class="filter-btn" data-filter="news">News</button>
+  <button class="filter-btn" data-filter="media-kit">Media Kit</button>
+  <div class="search-wrap">
+    <input type="text" id="search-input" placeholder="Search titles &amp; snippets…" />
+  </div>
+</div>
+
+<!-- ── Main ────────────────────────────────────────── -->
+<main>
+  <div class="stats-bar" id="stats-bar"></div>
+  <div id="content-root"></div>
+  <div class="empty" id="empty-state" style="display:none;">No items match your filter.</div>
+</main>
+
+<script>
+// ── Data ─────────────────────────────────────────────
+const DATA = [
+  // ── Press Releases ──────────────────────────────
+  { tag:"press-release", title:"Nintendo News: Pikmin Have Been Spotted at the San Diego Zoo", url:"https://www.businesswire.com/news/home/20241001705385/en/Nintendo-News-Pikmin-Have-Been-Spotted-at-the-San-Diego-Zoo-and-Nintendo-Invites-Guests-to-Join-in-the-Search!/", snippet:"Oct 1, 2024 · From Oct. 1 through Nov. 28, Nintendo of America and the San Diego Zoo invite explorers of all ages to join the search for these small, plantlike Pikmin creatures." },
+  { tag:"press-release", title:"Business Wire — Feb 6, 2026", url:"https://www.businesswire.com/news/home/20260206038682/en", snippet:"Latest press release from Business Wire covering San Diego Zoo Wildlife Alliance." },
+  { tag:"press-release", title:"Business Wire — Feb 25, 2026", url:"https://www.businesswire.com/news/home/20260225394856/en/", snippet:"Latest press release from Business Wire covering San Diego Zoo Wildlife Alliance." },
+  { tag:"press-release", title:"Business Wire — Feb 24, 2026", url:"https://www.businesswire.com/news/home/20260224294947/en/", snippet:"Latest press release from Business Wire covering San Diego Zoo Wildlife Alliance." },
+  { tag:"press-release", title:"News Releases | San Diego Zoo Wildlife Alliance", url:"https://sandiegozoowildlifealliance.org/pressroom/news-releases", snippet:"Kids ages 11 and younger receive free admission throughout October to enjoy HalGLOWeen at the San Diego Zoo and Autumn Festival at the San Diego Zoo Safari Park." },
+  { tag:"press-release", title:"Illumina and San Diego Zoo Wildlife Alliance Partner to Sequence the Frozen Zoo®", url:"https://www.prnewswire.com/news-releases/illumina-and-the-san-diego-zoo-wildlife-alliance-partner-to-sequence-the-frozen-zoo-supporting-critical-conservation-genetics-efforts-globally-302676948.html", snippet:"Feb 3, 2026 · Illumina announced a sequencing agreement with SDZWA's Frozen Zoo® to support critical conservation genetics efforts globally." },
+  { tag:"press-release", title:"San Diego Zoo Wildlife Alliance's Frozen Zoo® at 50: A Blueprint for Global Conservation", url:"https://www.prnewswire.com/news-releases/san-diego-zoo-wildlife-alliances-frozen-zoo-at-50-a-blueprint-for-global-conservation-302581200.html", snippet:"Celebrating 50 years of the Frozen Zoo®, a world-leading biobank supporting conservation science and biodiversity preservation." },
+  { tag:"press-release", title:"Shawn Dixon Named President and CEO of San Diego Zoo Wildlife Alliance", url:"https://www.prnewswire.com/news-releases/shawn-dixon-named-president-and-ceo-of-san-diego-zoo-wildlife-alliance-302286000.html", snippet:"Oct 23, 2025 · Shawn Dixon appointed as new president and CEO, marking a major leadership transition for the organization." },
+  { tag:"press-release", title:"San Diego Zoo News 2026 — ZooChat", url:"https://www.zoochat.com/community/threads/san-diego-zoo-news-2026.495862/", snippet:"Jan 4, 2026 · The San Diego Zoo Wildlife Alliance has announced the election of Rolf Benirschke as the new chairman of its Board of Trustees." },
+  { tag:"press-release", title:"Press Releases — San Diego Tourism Authority", url:"https://www.sandiego.org/media/press-releases", snippet:"Elephants at the San Diego Zoo Safari Park. What's New in San Diego Winter 2025-26. Nov 18, 2025." },
+  { tag:"press-release", title:"So close you can see elephant eyelashes? Welcome to San Diego Zoo Safari Park's Elephant Valley", url:"https://www.telegraphherald.com/news/features/article_2b04d2b4-0ba4-553c-b7dc-cbf1ede4da8c.html", snippet:"Visitors get a close-up view of an elephant eating at Elephant Valley in the San Diego Zoo Safari Park." },
+
+  // ── Blog / Story Hub ────────────────────────────
+  { tag:"blog", title:"Story Hub | San Diego Zoo Wildlife Alliance", url:"https://sandiegozoowildlifealliance.org/story-hub", snippet:"Breaking news, latest stories, and an inside look at conservation efforts at the San Diego Zoo and Safari Park." },
+  { tag:"blog", title:"Penguin Care — San Diego Zoo Wildlife Alliance Stories", url:"https://blogs.sandiegozoo.org/zoonooz/penguin-care/", snippet:"Nov 21, 2023 · It takes a team and careful observation to care for the San Diego Zoo's colony of African penguins." },
+  { tag:"blog", title:"San Diego Zoo Wildlife Alliance Journal — May 2025", url:"https://issuu.com/sdzglobal/docs/san_diego_zoo_wildlife_alliance_journal_may_2025", snippet:"May 8, 2025 · In this issue of the Journal, we explore how hope drives conservation at San Diego Zoo Wildlife Alliance." },
+  { tag:"blog", title:"Served on Ice — Polar Bears and the Arctic Food Web", url:"https://shopzoo.com/blogs/sdzwa-stories/served-on-ice", snippet:"Jan 19, 2026 · Polar bears support the entire Arctic food web. By Sara Maher, Senior Editor for San Diego Zoo Wildlife Alliance." },
+  { tag:"blog", title:"Monkeying Around for Enrichment", url:"https://sandiegozoowildlifealliance.org/story-hub/2016/03/03/monkeying-around-for-enrichment", snippet:"Meet Jessica Sheftel, Enrichment supervisor at the San Diego Zoo and Safari Park, and learn about animal enrichment programs." },
+  { tag:"blog", title:"Against All Odds | San Diego Zoo Wildlife Alliance", url:"https://sandiegozoowildlifealliance.org/story-hub/2019/01/10/against-all-odds", snippet:"Jan 10, 2019 · Tanya Howard is a senior keeper at the San Diego Zoo. A story of resilience and animal care." },
+  { tag:"blog", title:"Conservation — San Diego Zoo Wildlife Alliance Stories", url:"https://blogs.sandiegozoo.org/category/conservation/", snippet:"San Diego Zoo and Safari Park report all-time record attendance. Hamadryas Baboons explore their new home at Ethiopian Highlands Habitat." },
+  { tag:"blog", title:"Never-ending Stories: A Keeper's Perspective from Behind the Veil", url:"https://science.sandiegozoo.org/science-blog/never-ending-stories-keeper's-perspective-behind-veil", snippet:"Nov 30, 2018 · For the pathology team at the San Diego Zoo's Institute for Conservation Research, this is where the story often starts." },
+  { tag:"blog", title:"Greener Pastures — San Diego Zoo Wildlife Alliance Stories", url:"https://blogs.sandiegozoo.org/zoonooz/greener-pastures/", snippet:"A number of Przewalski's horses remained safe in human care — including at the San Diego Zoo and San Diego Zoo Safari Park." },
+  { tag:"blog", title:"Milestones for Mother Nature | San Diego Zoo Wildlife Alliance", url:"https://sandiegozoowildlifealliance.org/story-hub/2025/04/04/reintroduction-successes", snippet:"Apr 14, 2025 · Since our founding over a century ago, we've reintroduced over 44 species back into their native landscapes across the globe." },
+
+  // ── Newsletters ─────────────────────────────────
+  { tag:"newsletter", title:"2116 Newsletter — Fall 2025 Volume 4", url:"https://sandiegozoowildlifealliance.org/2116", snippet:"Archive of the 2116 Newsletter. Fall 2025 issue available for PDF download." },
+  { tag:"newsletter", title:"Newsletter — San Diego Zoo Wildlife Alliance Academy", url:"https://sdzwaacademy.org/newsletter.html", snippet:"The SDZWA Academy monthly newsletter keeps you up to date on the latest news about online wildlife training." },
+  { tag:"newsletter", title:"San Diego Zoo Wildlife Alliance Library", url:"https://library.sandiegozoo.org/", snippet:"The SDZWA Library provides information services and resources for San Diego Zoo Wildlife Alliance staff and volunteers." },
+  { tag:"newsletter", title:"Publications by Date — San Diego Zoo Wildlife Alliance", url:"https://science.sandiegozoo.org/publications", snippet:"Browse all publications from the San Diego Zoo Wildlife Alliance science team, newest to oldest." },
+  { tag:"newsletter", title:"Get the Newsletter — San Diego Zoo", url:"https://zoo.sandiegozoo.org/thank-you", snippet:"Sign up for wildlife news, Zoo activities, and more. Follow the San Diego Zoo and Safari Park." },
+  { tag:"newsletter", title:"Subscribe — San Diego Zoo Wildlife Alliance", url:"https://sandiegozoowildlifealliance.org/givetoday/subscribe", snippet:"Be the first to receive the latest news on conservation efforts. Join the online community today." },
+
+  // ── Social Media ────────────────────────────────
+  { tag:"social", title:"San Diego Zoo — Facebook", url:"https://www.facebook.com/SanDiegoZoo/", snippet:"1,655,484 likes · 29,015 talking about this. The San Diego Zoo is operated by the international non-profit San Diego Zoo Wildlife Alliance." },
+  { tag:"social", title:"San Diego Zoo (@sandiegozoo) — Instagram", url:"https://www.instagram.com/sandiegozoo/", snippet:"1M Followers · World-famous Zoo operated by the San Diego Zoo Wildlife Alliance, an international non-profit committed to conservation." },
+  { tag:"social", title:"San Diego Zoo — Instagram Reels", url:"https://www.instagram.com/sandiegozoo/reels/", snippet:"Latest reels from the San Diego Zoo Instagram account featuring animals, conservation stories, and behind-the-scenes content." },
+  { tag:"social", title:"Panda Ridge is officially open! — Instagram Reel", url:"https://www.instagram.com/sandiegozoo/reel/C-a9Yn_vH63/", snippet:"Aug 8, 2024 · 22K likes — Xin Bao and Yun Chuan have been showing off their personalities at the newly opened Panda Ridge." },
+  { tag:"social", title:"San Diego Zoo Safari Park — Facebook", url:"https://www.facebook.com/sdzsafaripark/", snippet:"San Diego Zoo Wildlife Alliance works with conservation partners including Save the Elephants and Reteti Elephant Sanctuary in Northern Kenya." },
+  { tag:"social", title:"San Diego Zoo — YouTube Channel", url:"https://www.youtube.com/@SanDiegoZoo/videos", snippet:"The San Diego Zoo is home to more than 12,000 rare and endangered animals representing more than 650 species and subspecies." },
+  { tag:"social", title:"San Diego Zoo 4K Walking Tour — YouTube", url:"https://www.youtube.com/watch?v=MhhtDdfOauU", snippet:"Immersive 4K walking tour through the San Diego Zoo, home to over 12,000 animals from 650+ species." },
+  { tag:"social", title:"Live Cameras | San Diego Zoo Safari Park", url:"https://sdzsafaripark.org/live-cameras", snippet:"Live wildlife cameras at the San Diego Zoo and San Diego Zoo Safari Park — watch animals in real time." },
+
+  // ── Podcasts ────────────────────────────────────
+  { tag:"podcast", title:"Amazing Wildlife: A San Diego Zoo Podcast — Apple Podcasts", url:"https://podcasts.apple.com/us/podcast/amazing-wildlife-a-san-diego-zoo-podcast/id1593442890", snippet:"Dec 26, 2025 · Hosts Rick Schwartz and Marco Wendt transport listeners around the globe to highlight SDZWA's collaborative conservation efforts." },
+  { tag:"podcast", title:"Amazing Wildlife: A San Diego Zoo Podcast — Spotify", url:"https://open.spotify.com/show/43FIWGkO98EugEu5eyF0s9", snippet:"Did you know that in the world of elephants the females are in charge? Or that a grizzly bear's bite is strong enough to crush a bowling ball?" },
+  { tag:"podcast", title:"Announcing Season 4 of Amazing Wildlife — Spotify", url:"https://open.spotify.com/episode/78wjPTCsKSnPPCw9EFc3p6", snippet:"March 21, 2025 · Amazing Wildlife is returning for season 4 starting Friday, March 28th! From the San Diego Zoo Wildlife Alliance." },
+  { tag:"podcast", title:"The Spiny Anteater That's Not an Anteater — Apple Podcasts", url:"https://podcasts.apple.com/us/podcast/the-spiny-anteater-thats-not-an-anteater/id1593442890?i=1000656623408", snippet:"May 24, 2024 · Rick and Marco highlight the rare egg-laying echidna, joined by SDZWA senior wildlife care specialist." },
+  { tag:"podcast", title:"Amazing Wildlife Season 4 — San Diego Zoo Wildlife Alliance", url:"https://sandiegozoowildlifealliance.org/amazing-wildlife-san-diego-zoo-podcast-season-4", snippet:"The San Diego Zoo Safari Park takes lessons from the California condor breeding program to help the current population of milky storks." },
+  { tag:"podcast", title:"Amazing Wildlife — Spreaker", url:"https://www.spreaker.com/podcast/amazing-wildlife-a-san-diego-zoo-podcast--6294404", snippet:"Behind-the-scenes look inside the San Diego Zoo and Safari Park to gain insight on rare species and ongoing conservation efforts." },
+  { tag:"podcast", title:"Amazing Wildlife — Amazon Music", url:"https://www.amazon.com/Amazing-Wildlife-San-Diego-Podcast/dp/B08K5B63GP", snippet:"Rick and Marco visit the San Diego Zoo Safari Park to speak with Breanne Murray, a senior wildlife care specialist, about gorilla behavior." },
+
+  // ── Events & Park Announcements ─────────────────
+  { tag:"event", title:"San Diego Zoo Events 2026: Top Events & Seasonal Highlights", url:"https://www.tripster.com/travelguide/venue/san-diego-zoo-events/", snippet:"Butterflies, night safaris, glowing Halloween fun, and Jungle Bells — San Diego Zoo events 2026 turn every season into a wild celebration." },
+  { tag:"event", title:"Elephant Valley at the San Diego Zoo Safari Park Opening in Early 2026", url:"https://www.nbcsandiego.com/news/local/elephant-valley-san-diego-zoo-safari-park-opening-early-2026/3885379/", snippet:"The San Diego Zoo Wildlife Alliance says the project is 80% complete with an early 2026 opening date." },
+  { tag:"event", title:"San Diego Zoo Safari Park Unveils Elephant Valley Exhibit", url:"https://nationaltoday.com/us/ca/julian/news/2026/02/06/san-diego-zoo-safari-park-unveils-elephant-valley-exhibit/", snippet:"Feb 6, 2026 · The San Diego Zoo Safari Park has opened Elephant Valley, home to a herd of eight elephants rescued from Eswatini in 2003." },
+  { tag:"event", title:"San Diego Zoo to Introduce Brand-New Immersive Elephant Experience", url:"https://parade.com/news/san-diego-zoo-shares-key-details-about-up-close-and-personal-new-park-experience", snippet:"Dec 5, 2025 · The new exhibit will allow visitors to come face-to-face with some of the San Diego Zoo's most iconic animal residents." },
+  { tag:"event", title:"Elephant Valley Opening March 2026 — NBC San Diego", url:"https://www.nbcsandiego.com/news/local/elephant-valley-at-the-san-diego-zoo-safari-park-opening-march-2026/3934538/", snippet:"Nov 20, 2025 · The San Diego Zoo Safari Park announced Elephant Valley will open in March 2026, allowing guests to get closer to elephants than ever before." },
+  { tag:"event", title:"Elephant Valley | San Diego Zoo Safari Park", url:"https://sdzsafaripark.org/elephant-valley", snippet:"You'll feel inspired to stand for something larger than yourself. Elephant Valley was made possible through the generosity of more than 5,000 donors." },
+  { tag:"event", title:"Denny Sanford Elephant Valley Opens March 5, 2026", url:"https://kidsguidemagazine.com/elephantvalley-sdsafaripark/", snippet:"Denny Sanford Elephant Valley officially opens on March 5, 2026 — the largest and most transformative habitat in San Diego Zoo Safari Park history." },
+  { tag:"event", title:"San Diego Zoo and Safari Park Cutting Summer Evening Hours", url:"https://www.sandiegouniontribune.com/2025/04/12/san-diego-zoo-and-safari-park-will-cut-summer-evening-hours/", snippet:"Visitors to the San Diego Zoo and Safari Park this summer will find shortened operating hours at both facilities." },
+  { tag:"event", title:"Plan Your Visit — San Diego Zoo Safari Park", url:"https://sdzsafaripark.org/plan-your-visit", snippet:"View the Safari Park's classic illustrated map. Find your favorite wildlife, plan your visit, and check out all the San Diego Zoo Safari Park has to offer." },
+  { tag:"event", title:"Roar & Snore Adults Only | San Diego Zoo Safari Park", url:"https://sdzsafaripark.org/safaris/roar-snore-adults-only", snippet:"Adults-only adventure camping at the Safari Park. Explore after dark, enjoy classic camp activities, and hear amazing stories about wildlife conservation." },
+
+  // ── News & Media Coverage ────────────────────────
+  { tag:"news", title:"Elephants at San Diego Zoo Huddle to Protect Calves During Earthquake", url:"https://www.yahoo.com/news/elephants-san-diego-zoo-huddle-002946878.html", snippet:"A herd of elephants formed a circle to shield two calves, Zuli and Mkhaya, during an earthquake at the San Diego Zoo Wildlife Alliance." },
+  { tag:"news", title:"Giraffe Nicky, Polar Bear Kalluk Die the Same Day at San Diego Zoo", url:"https://fox5sandiego.com/san-diego-zoo/heartbreaking-day-for-san-diego-animal-lovers-giraffe-polar-bear-die-same-day-at-zoo/", snippet:"The San Diego Zoo Wildlife Alliance is actively working through its Savanna Conservation Hub to protect giraffes and restore their habitats." },
+  { tag:"news", title:"2 Maned Wolves Have New Home at San Diego Zoo", url:"https://www.10news.com/lifestyle/exploring-san-diego/2-maned-wolves-have-new-home-at-san-diego-zoo", snippet:"Apr 22, 2025 · San Diego Zoo welcomes 2 maned wolves to their new habitat." },
+  { tag:"news", title:"San Diego Zoo — Wikipedia", url:"https://en.wikipedia.org/wiki/San_Diego_Zoo", snippet:"Jan 28, 2026 · In June 2024, a pair of pandas named Yun Chuan and Xin Bao were loaned to the zoo. They made their debut on August 8, 2024." },
+  { tag:"news", title:"Major Breakthrough in Sunflower Sea Star Conservation", url:"https://fox5sandiego.com/news/local-news/san-diego-zoo-sunflower-star/", snippet:"Feb 6, 2026 · Researchers with SDZWA, Birch Aquarium at Scripps, and the Sunflower Star Laboratory successfully cryopreserved sunflower sea star larvae." },
+  { tag:"news", title:"A Biologist Explains The 'Frozen Zoo' — The 50-Year Project That Could Rewrite Extinction", url:"https://www.forbes.com/sites/scotttravers/2026/02/18/a-biologist-explains-the-frozen-zoo---the-50-year-project-that-could-rewrite-extinction/", snippet:"Feb 18, 2026 · Scientists at the SDZWA Frozen Zoo® have spent 50 years banking genetic material for a future conservation crisis." },
+  { tag:"news", title:"Illumina and San Diego Zoo Wildlife Alliance Partner to Sequence the Frozen Zoo®", url:"https://investor.illumina.com/news/press-release-details/2026/Illumina-and-the-San-Diego-Zoo-Wildlife-Alliance-partner-to-sequence-the-Frozen-Zoo-supporting-critical-conservation-genetics-efforts-globally/default.aspx", snippet:"Feb 3, 2026 · The 50-year-old Frozen Zoo® biobank is the world's most comprehensive repository of living cell cultures from wildlife species." },
+  { tag:"news", title:"San Diego Zoo Wildlife Alliance Unveils Milestone Progress in Global Biobanking", url:"https://www.prnewswire.com/news-releases/san-diego-zoo-wildlife-alliance-unveils-milestone-progress-in-its-collaborative-effort-to-establish-a-network-of-globally-distributed-biobanks-302581200.html", snippet:"Oct 11, 2025 · Announced at the IUCN World Conservation Congress in Abu Dhabi — SDZWA is on a mission to protect biodiversity through global biobanks." },
+  { tag:"news", title:"San Diego Zoo News 2025 — ZooChat", url:"https://www.zoochat.com/community/threads/san-diego-zoo-news-2025.493007/", snippet:"Community discussion of San Diego Zoo news throughout 2025, including Elephant Valley construction progress and new animal arrivals." },
+  { tag:"news", title:"18-Second Video from San Diego Zoo Launched YouTube 20 Years Ago", url:"https://www.nbcsandiego.com/news/local/20-years-ago-an-18-second-video-recorded-at-the-san-diego-zoo-launched-youtube/3810203/", snippet:"The very first YouTube video was filmed at the San Diego Zoo 20 years ago, launching the world's largest video platform." },
+
+  // ── Media Resources & Press Kits ────────────────
+  { tag:"media-kit", title:"Media Resources — San Diego Zoo Wildlife Alliance", url:"https://sandiegozoowildlifealliance.org/story-hub/media-resources", snippet:"Each press kit includes downloadable photo and video assets. Frequently asked media, social, or licensing questions and answers." },
+  { tag:"media-kit", title:"Media FAQ — San Diego Zoo Wildlife Alliance", url:"https://sandiegozoowildlifealliance.org/pressroom/media-faq", snippet:"Yes, we have photos and video available for download in our press kits. Logos are also available for San Diego Zoo Wildlife Alliance, San Diego Zoo, and Safari Park." },
+  { tag:"media-kit", title:"Logos | San Diego Zoo Wildlife Alliance", url:"https://sandiegozoowildlifealliance.org/pressroom/logos", snippet:"All visual assets provided by SDZWA are intended solely for use by journalistic news media agencies. For commercial usage, submit a request to SDZWA's Licensing Department." },
+  { tag:"media-kit", title:"Media Request Form | San Diego Zoo Wildlife Alliance", url:"https://sandiegozoowildlifealliance.org/pressroom/media-request-form", snippet:"For assistance with news or social media stories, celebrity visits, commercial production shoots, photo/video asset acquisitions, and all other inquiries." },
+  { tag:"media-kit", title:"News Releases | San Diego Zoo Wildlife Alliance", url:"https://sandiegozoowildlifealliance.org/pressroom/news-releases", snippet:"Former NFL standout Rolf Benirschke takes the helm as the organization's new board chairman. Award-winning Float transported viewers to the all-new Elephant Valley." },
+  { tag:"media-kit", title:"San Diego Zoo Safari Park 50-Year History Press Release (PDF)", url:"https://tournamentofroses.com/wp-content/uploads/2022/12/San-Diego-Wildlife-Alliance-PDF.pdf", snippet:"Press release detailing the San Diego Zoo Safari Park's 50-year history, veterinary training program, and conservation research opportunities." },
+];
+
+// ── Tag display names ─────────────────────────────
+const TAG_LABELS = {
+  "press-release": "Press Release",
+  "blog":          "Blog",
+  "newsletter":    "Newsletter",
+  "social":        "Social Media",
+  "podcast":       "Podcast",
+  "event":         "Event",
+  "news":          "News",
+  "media-kit":     "Media Kit",
+};
+
+// ── Section order ─────────────────────────────────
+const SECTIONS = [
+  { tag:"press-release", title:"Press Releases" },
+  { tag:"blog",          title:"Blog / Story Hub / Journal" },
+  { tag:"newsletter",    title:"Newsletters" },
+  { tag:"social",        title:"Social Media" },
+  { tag:"podcast",       title:"Podcasts" },
+  { tag:"event",         title:"Events & Park Announcements" },
+  { tag:"news",          title:"News & Media Coverage" },
+  { tag:"media-kit",     title:"Media Resources & Press Kits" },
+];
+
+// ── State ─────────────────────────────────────────
+let activeFilter = "all";
+let searchQuery  = "";
+
+// ── Render ────────────────────────────────────────
+function render() {
+  const root  = document.getElementById("content-root");
+  const empty = document.getElementById("empty-state");
+  const stats = document.getElementById("stats-bar");
+  root.innerHTML = "";
+
+  const q = searchQuery.toLowerCase();
+
+  const filtered = DATA.filter(item => {
+    const matchTag    = activeFilter === "all" || item.tag === activeFilter;
+    const matchSearch = !q || item.title.toLowerCase().includes(q) || item.snippet.toLowerCase().includes(q);
+    return matchTag && matchSearch;
+  });
+
+  // Stats
+  const counts = {};
+  filtered.forEach(i => { counts[i.tag] = (counts[i.tag] || 0) + 1; });
+  stats.innerHTML = `
+    <div class="stat"><span class="stat-num">${filtered.length}</span><span class="stat-label">Items Shown</span></div>
+    ${SECTIONS.filter(s => counts[s.tag]).map(s =>
+      `<div class="stat"><span class="stat-num">${counts[s.tag]}</span><span class="stat-label">${s.title.split(" ")[0]}</span></div>`
+    ).join("")}
+  `;
+
+  if (filtered.length === 0) {
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  // Render sections
+  SECTIONS.forEach(section => {
+    const items = filtered.filter(i => i.tag === section.tag);
+    if (items.length === 0) return;
+
+    const sec = document.createElement("div");
+    sec.className = "section";
+    sec.innerHTML = `
+      <div class="section-header">
+        <span class="section-title">${section.title}</span>
+        <span class="section-count">${items.length}</span>
+      </div>
+      <div class="card-grid">
+        ${items.map(item => `
+          <div class="card">
+            <span class="card-tag tag-${item.tag}">${TAG_LABELS[item.tag]}</span>
+            <div class="card-title"><a href="${item.url}" target="_blank" rel="noopener">${item.title}</a></div>
+            <div class="card-snippet">${item.snippet}</div>
+            <a class="card-link" href="${item.url}" target="_blank" rel="noopener">
+              ↗ Visit source
+            </a>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    root.appendChild(sec);
+  });
+}
+
+// ── Filter buttons ────────────────────────────────
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeFilter = btn.dataset.filter;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    render();
+  });
+});
+
+// ── Search ────────────────────────────────────────
+document.getElementById("search-input").addEventListener("input", e => {
+  searchQuery = e.target.value;
+  render();
+});
+
+// ── Init ──────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
